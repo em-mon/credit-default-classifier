@@ -17,8 +17,6 @@ from sklearn.metrics import (
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-version = 1.0
-
 # Get data
 data = pd.read_csv('data/credit_card_clients.csv')
 
@@ -52,6 +50,9 @@ x['pay_to_bill_ratio'] = x['avg_pay_amt'] / (x['avg_bill_amt'] + 1)  # +1 to avo
 # Credit utilization
 x['credit_utilization'] = x['BILL_AMT1'] / x['LIMIT_BAL']
 
+x.drop(['PAY_1', 'PAY_2', 'PAY_3', 'PAY_4', 'PAY_5', 'PAY_6'], axis=1)
+x.drop(['BILL_AMT1', 'BILL_AMT2', 'BILL_AMT3', 'BILL_AMT4', 'BILL_AMT5', 'BILL_AMT6'],axis=1)
+
 # Step 1: Start scaling
 scaler = StandardScaler()
 x_train_scaled = scaler.fit_transform(x_train)
@@ -81,7 +82,7 @@ y_pred = model.predict(x_test_scaled)
 
 # Step 4: Evaluate!
 accuracy = accuracy_score(y_test, y_pred)
-print("Model v" + str(version) + " accuracy: " + str(accuracy))
+print("Model accuracy: " + str(accuracy))
 print("\nClassification Report:")
 print(classification_report(y_test, y_pred))
 
@@ -124,26 +125,26 @@ plt.savefig('roc_curve.png', dpi=300, bbox_inches='tight')
 plt.show()
 
 # 3. Feature Importance (Coefficients)
-feature_names = x.columns
-coefficients = model.coef_[0]
-feature_importance = pd.DataFrame({
-    'feature': feature_names,
-    'coefficient': coefficients,
-    'abs_coefficient': np.abs(coefficients)
-}).sort_values('abs_coefficient', ascending=False)
+# feature_names = x.columns
+# coefficients = model.coef_[0]
+# feature_importance = pd.DataFrame({
+#     'feature': feature_names,
+#     'coefficient': coefficients,
+#     'abs_coefficient': np.abs(coefficients)
+# }).sort_values('abs_coefficient', ascending=False)
 
-plt.figure(figsize=(10, 8))
-top_features = feature_importance.head(10)
-colors = ['red' if coef < 0 else 'green' for coef in top_features['coefficient']]
-plt.barh(range(len(top_features)), top_features['coefficient'], color=colors, alpha=0.7)
-plt.yticks(range(len(top_features)), top_features['feature'])
-plt.xlabel('Coefficient Value')
-plt.title('Top 10 Most Important Features\n(Red = Decreases Default Risk, Green = Increases Default Risk)')
-plt.grid(True, alpha=0.3)
-plt.tight_layout()
-plt.savefig('feature_importance.png', dpi=300, bbox_inches='tight')
-plt.show()
+# plt.figure(figsize=(10, 8))
+# top_features = feature_importance.head(10)
+# colors = ['red' if coef < 0 else 'green' for coef in top_features['coefficient']]
+# plt.barh(range(len(top_features)), top_features['coefficient'], color=colors, alpha=0.7)
+# plt.yticks(range(len(top_features)), top_features['feature'])
+# plt.xlabel('Coefficient Value')
+# plt.title('Top 10 Most Important Features\n(Red = Decreases Default Risk, Green = Increases Default Risk)')
+# plt.grid(True, alpha=0.3)
+# plt.tight_layout()
+# plt.savefig('feature_importance.png', dpi=300, bbox_inches='tight')
+# plt.show()
 
 print(f"\nROC AUC Score: {auc_score:.4f}")
 print(f"\nTop 5 Most Important Features:")
-print(feature_importance.head().to_string(index=False))
+#print(feature_importance.head().to_string(index=False))
